@@ -1,0 +1,52 @@
+name: Build Mersenne66 for Windows x64
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            make
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-gmp
+            mingw-w64-ucrt-x86_64-zlib
+            mingw-w64-ucrt-x86_64-fftw
+      - name: Build C and collect required DLLs
+        shell: msys2 {0}
+        run: bash build_windows.sh
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact regressions and GUI test
+        shell: pwsh
+        run: |
+          $env:PATH = "${{ github.workspace }}\dist\Windows;$env:PATH"
+          python test_v13.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python test_v12.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python test_progress.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python test_gui.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build portable GUI
+        shell: pwsh
+        run: |
+          python -m pip install pyinstaller==6.16.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name Mersenne66_GUI --distpath dist/Windows gui.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item mersenne66.c,fft_motor.h,gwnum_motor.h,Makefile,build_windows.sh -Destination dist/Windows
+          Get-ChildItem dist/Windows -File | Get-FileHash -Algorithm SHA256 | Format-Table -AutoSize | Out-String -Width 250 | Set-Content dist/Windows/SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mersenne66-Windows-x64-experimental
+          path: dist/Windows/
+          if-no-files-found: error
