@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software or build upon its mathematical methodology, please cite the software and the original research."
+title: "Mersenne66: Mersenne Prime Discovery and Abbreviated Deterministic Verification"
+type: software
+authors:
+  - family-names: Noguera
+    given-names: Luis
+version: "1.4.1"
+license: MIT
+repository-code: "https://github.com/luiscnoguera/Mersenne66"
+keywords:
+  - Mersenne primes
+  - Primality certificates
+  - Number theory
+  - Lucas-Lehmer
+  - Computational mathematics
+  - GWNUM
+references:
+  - type: report
+    title: "Abbreviated Deterministic Mersenne Primality Certificates"
+    authors:
+      - family-names: Noguera
+        given-names: Luis
+    year: 2026
+    doi: "10.5281/zenodo.24663526"

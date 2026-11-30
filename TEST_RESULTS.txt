@@ -1,0 +1,39 @@
+Mersenne66 v1.4.1 — Linux regression results
+
+Exact engines compiled with make -j4. FFTW compiled using runtime sonames (development symlinks absent): make fft FFTLIBS="-l:libfftw3_threads.so.3 -l:libfftw3.so.3 -lpthread".
+GWNUM and native Windows were not built or tested for this renamed version. The earlier Spanish v1.4 user benchmark is documented in README.md.
+
+=== test_v12.py ===
+STAGE PRECHECK: exponent and factors q=2kp+1.
+M_150000001: trial factoring k=1..750000 (0.5% of p, rounded down).
+nominal maximum q: 225000001500001
+Trial factoring time: 0.000037 s.
+COMPOSITE - FACTOR FOUND: q = 18900000127; k = 63
+2^150000001 mod 18900000127 = 1; proper divisor confirmed. LL will not start and no certificate will be created.
+M_150000029: trial factoring k=1..750000 (0.5% of p, rounded down).
+nominal maximum q: 225000043500001
+Trial factoring time: 0.074284 s.
+No factor in the range (does not prove primality).
+OK: automatic and manual limits, proper factor, no files when factoring, LL and certificate paths.
+=== test_v13.py ===
+OK: real factor found; no certificate or checkpoint created.
+OK: M5, witnesses, filter and independent proof (0 squares).
+OK: M7, witnesses, filter and independent proof (1 squares).
+OK: M13, witnesses, filter and independent proof (3 squares).
+OK: M17, witnesses, filter and independent proof (4 squares).
+OK: M19, witnesses, filter and independent proof (5 squares).
+OK: M31, witnesses, filter and independent proof (9 squares).
+OK: M127, witnesses, filter and independent proof (41 squares).
+OK: M3217, witnesses, filter and independent proof (1071 squares).
+OK: M44497, witnesses, filter and independent proof (14831 squares).
+OK: 3 composites without prior factor; no certificates published.
+OK: modified certificate with valid CRC rejected by Jacobi before final third.
+OK: consistent fabricated certificate passes Jacobi but fails exact confirmation.
+OK: invalid CRC rejected before Jacobi.
+OK: fresh verification by default; explicit local resume.
+=== test_progress.py ===
+OK: progress, ETA, absolute path, M5 case, cooperative pause and resume.
+=== test_core.py ===
+OK: LL, certificates, controls, CRC, pause/resume and engine comparison.
+=== test_gui.py ===
+OK: GUI: factor, discovery, automatic file selection and verification.

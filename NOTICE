@@ -1,0 +1,30 @@
+# Mersenne66 — Attribution and Research Notice
+
+Copyright (c) 2026 Luis Noguera.
+
+Mersenne66 is an independent computational number theory research project based on the author's work on abbreviated deterministic Mersenne primality certificates.
+
+Users are welcome to use, study, modify, extend, and redistribute the software in accordance with the MIT License, including for academic, scientific, personal, and commercial purposes.
+
+**Academic and technical attribution**
+
+If you use Mersenne66, incorporate its source code into another project, build upon its mathematical methodology, or use its results in scientific publications, please provide appropriate credit to Luis Noguera and reference the original research.
+
+Suggested attribution:
+
+"Based on Mersenne66 and the research on abbreviated deterministic Mersenne primality certificates by Luis Noguera (2026)."
+
+Software repository:
+https://github.com/luiscnoguera/Mersenne66
+
+Original mathematical research:
+https://github.com/luiscnoguera/mersenne-short-certificate
+
+Research DOI:
+https://doi.org/10.5281/zenodo.24663526
+
+Independent research, improvements, extensions, and implementations are encouraged.
+
+This notice expresses the author's attribution and citation preferences and does not impose additional restrictions on the permissions granted by the MIT License.
+
+Third-party libraries and arithmetic engines remain subject to their respective licenses.

@@ -1,0 +1,13 @@
+/mersenne66
+/mersenne66_fft
+/mersenne66_gwnum
+/mersenne66_all
+/*.exe
+/results/
+/dist/
+/build/
+/__pycache__/
+*.ckp
+*.vckp
+*.tmp
+*.spec
