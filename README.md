@@ -10,7 +10,9 @@
 
 ## Application preview
 
-![Mersenne66 graphical interface, exact verification of the included example on Linux](screenshot.png)
+![Mersenne66 v1.4.1 running GWNUM 30.19 under WSL2 on the known Mersenne prime M136279841](screenshot1.png)
+
+*Live run on a consumer Windows PC using Ubuntu/WSL2: 50.10 iterations/s with four GWNUM threads. The screenshot shows the beginning of a full Lucas–Lehmer computation with certificate capture, not a completed test or certificate. The exponent corresponds to the known prime announced by GIMPS in October 2024 ([official announcement](https://www.mersenne.org/primes/press/M136279841.html)). See the performance section below for extrapolated timings.*
 
 ## Mathematical foundation
 
@@ -31,7 +33,7 @@ The 100–35 model is a design goal: a discoverer performs full Lucas–Lehmer (
 
 ## Quick start: native Windows
 
-Download the latest available experimental x64 package from https://github.com/luiscnoguera/Mersenne66/releases. Extract the entire archive into a writable directory and run `Mersenne66_GUI.exe` for the renamed v1.4.1 build. Keep the engine EXEs and DLLs together. The earlier v1.4.0 release may still use the previous spelling until the new workflow is run and its artifact published. Native packages include GMP, MPN and FFTW, not GWNUM. **For maximum speed at large exponents, use the GWNUM setup below.**
+Download the latest available experimental x64 package from https://github.com/luiscnoguera/Mersenne66/releases. Extract the entire archive into a writable directory and run `Mersenne66_GUI.exe` for the renamed v1.4.1 build. Keep the engine EXEs and DLLs together. Native packages include GMP, MPN and FFTW, not GWNUM. **For maximum speed at large exponents, use the GWNUM setup below.**
 
 ## Quick start: Windows with WSL2
 
@@ -94,7 +96,19 @@ make gwnum GWROOT="$GWROOT"
 
 Use `make all-engines GWROOT="$GWROOT"` to build a single binary with exact GMP/MPN, FFTW and gwnum support. The GUI detects built engines at startup. `GWLIB`, `GWPOLY`, `GWCPPFLAGS`, `GWLDLIBS` are overrideable for release-specific link configurations. Run `make clean` before changing library versions; keep your result files. Do not mix Windows `.lib` archives with Linux ELF executables. If the linker fails, retain the complete output and consult the upstream build instructions.
 
-The original Spanish v1.4 was linked and run by the project user against gwnum 30.19, with matching residues on a 20-step benchmark at p=150000029. The English edition retains the adapter's arithmetic calls but has not been linked against gwnum in this preparation environment. Run the included test suite locally before starting a long candidate.
+The original Spanish v1.4 was linked and run by the project author against GWNUM 30.19, with matching residues on a 20-step benchmark at p=150000029. The author subsequently built the English v1.4.1 edition with GWNUM under Ubuntu/WSL2 in the extracted Windows artifact directory and reported a live run at p=136279841 (see screenshot and performance section). This confirms local startup and early execution, not full regression coverage, sustained performance or successful completion. Run the included test suite locally before starting a long candidate.
+
+### Adding GWNUM to an extracted Windows package
+
+If the native Windows artifact has already been extracted and you have a compatible Linux `gwnum.a` built from Prime95 sources in `C:\Prime95`, you can also build the Linux engines in the same folder. Install the WSL dependencies listed above first. From CMD, in the extracted directory, run `wsl -d Ubuntu-24.04`, then in Ubuntu:
+
+```bash
+make -j4 all fft all-engines GWROOT=/mnt/c/Prime95
+./mersenne66_all benchmark 3217 100 --threads 4
+/usr/bin/python3 gui.py
+```
+
+If WSL does not start in the extracted directory, use `cd` to enter its `/mnt/c/...` path. These commands require the C sources, headers and Makefile; use the full source distribution if any are missing. Use the full source distribution for the setup scripts and regression suite. The Linux binaries have no `.exe` suffix and coexist with the native Windows binaries. The Python GUI running under WSL detects the Linux GWNUM engine; the existing native `Mersenne66_GUI.exe` does not gain GWNUM support from this procedure. Close and reopen the WSL GUI after compiling to refresh its engine list.
 
 ## GUI: two workflows
 
@@ -212,11 +226,59 @@ FFTW stops on excessive rounding error; GWNUM checks its reported error and erro
 
 **MPN** uses low-level GMP limb squaring and Mersenne reduction; it is exact and the default CLI engine. **GMP** uses the higher-level arbitrary-precision integer interface and serves as an exact reference. Both are suitable for independent deterministic proof under the stated criterion. **FFTW** is an alternative weighted floating-point FFT implementation, useful for performance experiments when GWNUM is unavailable; results are provisional.
 
-### User-reported performance (Spanish v1.4, not English-edition measurements)
+### Live GWNUM performance — English v1.4.1 (November 30, 2026)
 
-At p=150000029, the project user reported a real 20-iteration benchmark with four GWNUM threads: GMP 0.851945 s/iteration, MPN 0.774415 s/iteration, GWNUM 0.022339 s/iteration, all final residues matching. GWNUM 30.19 reported FMA3, FFT length 8064K, maximum error 0.195250 and approximate base memory 90.5 MiB (excluding temporaries). This corresponds to about 38.1× faster than GMP for that short benchmark.
+The application screenshot above documents an early full Lucas–Lehmer run with certificate capture on the author's consumer PC (16 GB RAM, as previously reported), using Mersenne66 v1.4.1 under Ubuntu/WSL2. The test exponent is **p = 136,279,841**, corresponding to the known Mersenne prime M136279841 (41,024,320 decimal digits), discovered by Luke Durant in October 2024. [GIMPS announcement](https://www.mersenne.org/primes/press/M136279841.html). This is a reproducibility example, not a new prime discovery or an official GIMPS assignment.
 
-A subsequent screenshot supplied by the user showed p=139999967, GWNUM 30.19, FMA3 length 7680K, four threads, about 85.6 MiB base memory, k limit 1,000,000 with no factor found, 624 of 139999965 LL iterations complete, 47.00 iter/s, and an ETA of 34d 11h 30m 06s. At that speed the final 46,666,654-step segment alone would take about 11.5 days with the same numerical engine; 35% of the displayed total is about 12.1 days. These are early observations and extrapolations, not completed primality tests or exact-verification timings. No claim is made that either candidate is prime, new, or unassigned by GIMPS.
+| Observed parameter | Value |
+|---|---:|
+| Software version | Mersenne66 1.4.1 (English) |
+| Arithmetic engine | GWNUM 30.19 |
+| FFT configuration | FMA3, 7680K, Pass1=1280, Pass2=6K, clm=1 |
+| GWNUM threads | 4 |
+| Approximate base engine memory (excluding temporaries) | 85.1 MiB |
+| Trial factoring limit (k) | 1,362,798 (approximately 1% of p; manually selected) |
+| Maximum q = 2kp+1 | 371,443,789,510,237 |
+| Precheck outcome | No factor found in the selected interval |
+| Full Lucas–Lehmer iterations | 136,279,839 |
+| Certificate construction iterations | 90,853,227 |
+| Final confirmation iterations | 45,426,612 |
+| Completed iterations at capture | 304 |
+| Remaining iterations at capture | 136,279,535 |
+| Displayed iteration rate | **50.10 iterations/s** |
+| Implied time per iteration | **19.96 ms** |
+| Displayed remaining ETA | 31d 11h 31m 49s |
+| Certificate status | Pending |
+
+The memory value refers to the engine's approximate base allocation, not total process or system RAM. No factor in the chosen range does not establish primality. The screenshot does not establish that this particular run completed successfully.
+
+#### Extrapolated computational cost (same engine, same hardware)
+
+For a constant observed rate r = 50.10 modular squarings/s, the projected duration in days is `squarings / (r * 86400)`. For this exponent, `m = floor(p/3)-1 = 45,426,612`, and `b = p-2-m = 90,853,227`.
+
+| Stage | Modular squarings / workload | Projected hours | Projected days |
+|---|---:|---:|---:|
+| Full LL / initial discovery | 136,279,839 (100%) | 755.60 | **31.48** |
+| Certificate construction | 90,853,227 (~66.67%) | 503.73 | 20.99 |
+| Final confirmation / shortened recurrence | 45,426,612 (~33.33%) | 251.87 | **10.49** |
+| Independent verification engineering target | 35% of full LL time | 264.46 | **11.02** |
+| Potential time saved at the 35% target | 65% of full LL time | 491.14 | **20.46** |
+
+Construction and final confirmation are consecutive portions of the *same* full discovery computation; they are not additional costs on top of full LL. The shortened recurrence alone uses approximately 66.67% fewer squarings than full LL. The 35% engineering target allows a nominal margin for the Jacobi filter, certificate reading and other checks; it is not a measured overhead or runtime guarantee. Using that target, independent verification would take about 11 days rather than 31.5 days, a projected 2.86x time ratio on the same engine and hardware. The shortened recurrence alone has an approximately 3x squaring-count ratio.
+
+The screenshot's ETA differs slightly from an extrapolation using the rounded displayed iteration rate. The estimates exclude separately timed precheck, initialization, certificate I/O, interruptions and other overhead unless reflected in the observed rate or the nominal 35% target. Only 304 LL iterations had completed at capture; performance over a full multi-week run is not established. Temperature, CPU load, FFT settings, checkpointing and numerical-error recovery may change actual duration. Both projected GWNUM confirmation times refer to numerical computations; a mathematically conclusive independent proof in this prototype requires fresh exact MPN/GMP verification, which can take much longer. No new prime, completed full test, or generated certificate is claimed for this run.
+
+### Earlier cross-engine benchmark — Spanish v1.4
+
+For comparison, the author previously reported a 20-iteration benchmark at p=150,000,029 on the same PC, with four GWNUM threads. The measured results were:
+
+| Engine | Seconds per iteration | Relative throughput vs GMP |
+|---|---:|---:|
+| GMP | 0.851945 | 1.00x |
+| MPN | 0.774415 | 1.10x |
+| GWNUM 30.19 | 0.022339 | 38.14x |
+
+The three final residues matched for this short test. GWNUM reported FMA3, FFT length 8064K, maximum error 0.195250 and approximate base memory 90.5 MiB (excluding temporaries). This is a separate historical benchmark at a different exponent, not a speed comparison measured during the English-edition run above. It illustrates why GWNUM is recommended for high-throughput large-exponent numerical computations, while MPN and GMP remain the exact verification engines. Neither short measurement establishes sustained throughput or a new primality result.
 
 ## Testing and reproducibility
 
@@ -235,7 +297,7 @@ These exercise known primes, composite controls, factoring, exact vs FFT residue
 
 ## Native Windows executables (experimental build recipe)
 
-The batch files above run Linux binaries under WSL, **not** native Windows `.exe` files. This ZIP contains no Windows executable. A separate optional MSYS2 UCRT64 build recipe and a GitHub Actions workflow are included for users who want native Windows GMP and FFTW engines plus a PyInstaller GUI. Native GWNUM linking is not configured in this recipe. The previous release has a published Windows artifact, but the renamed v1.4.1 native build has not been run here. Rebuild and test before publishing the new artifact.
+The batch files above run Linux binaries under WSL, **not** native Windows `.exe` files. This ZIP contains no Windows executable. A separate optional MSYS2 UCRT64 build recipe and a GitHub Actions workflow are included for users who want native Windows GMP and FFTW engines plus a PyInstaller GUI. Native GWNUM linking is not configured in this recipe. The author reported downloading the successful v1.4.1 Windows build artifact from GitHub Actions and subsequently building and launching the Linux GWNUM engine in its extracted directory under WSL2. This does not establish that native Windows GWNUM is supported or that the native package has been independently validated on a clean Windows installation. Test the native artifact before redistribution.
 
 ### GitHub Actions
 
